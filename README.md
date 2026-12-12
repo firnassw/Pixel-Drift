@@ -2,87 +2,145 @@
 
 <img src="icons/icon128.png" width="96" height="96" alt="Pixel Drift icon" />
 
-# Pixel Drift — New Tab
+# Pixel Drift
 
-**A calm, animated new tab page for Chrome.**
-Pixel creatures drift behind a frosted-glass search bar — feed the koi, boost the rockets, spook the ghosts, race the Hot Wheels cars.
+**Your new tab, alive.**
 
-![Pixel Drift preview](docs/preview.png)
+A Chrome new tab page where pixel creatures drift behind a frosted-glass search bar — koi, rockets, ghosts, donuts, and toy race cars, with an iPhone-style clock and shortcuts that are fully yours.
+
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
+[![Version](https://img.shields.io/badge/version-1.6.7-8b5cf6)](manifest.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](LICENSE)
+[![Vanilla JS](https://img.shields.io/badge/Vanilla-JavaScript-F7DF1E?logo=javascript&logoColor=black)](newtab.js)
+[![No tracking](https://img.shields.io/badge/tracking-none-0ea5e9)](#privacy)
+
+<img src="docs/preview.png" alt="Pixel Drift preview — pixel koi drifting behind the clock and glass search bar" width="100%" />
 
 </div>
 
+---
+
 ## Features
 
-- **Eight animated scenes** — Koi, Jellyfish, Rocket, Planet, Ghost, Donut, Moon, and Hot Wheels (pixel toy race cars zooming past with exhaust flames), each with its own movement and personality. Scenes are rich and alive: full-size creatures, smaller mid-ground ones for depth, and a themed ambient ASCII layer drifting behind them — rising bubbles and ripples for the koi, plankton for the jellyfish, twinkling stars (plus the odd shooting star) for rockets and moons, orbit dust for planets, wisps for ghosts, falling sprinkles for donuts, and speed lines with checkered-flag edges for Hot Wheels. The "How many creatures" slider scales creatures and ambient sparkles together.
-- **Interactive** — click empty space to feed the koi or startle the others; some creatures shy away from your cursor.
-- **Custom shortcuts** — add, remove, and reorder your own shortcut chips under the search bar (Customize panel → Shortcuts). Seeded from your top sites on first run, then fully yours.
-- **iPhone-style clock** — lock-screen date over a big, clean time, with a personal greeting ("Good afternoon, Wahid" — set your name in Customize).
-- **Theme button + dock menu** — the scene dock stays hidden until you click the round palette button at the bottom right: a macOS-style dock slides up with big colorful tiles, each with its own pixel-art logo (koi, jellyfish, rocket, planet, ghost, donut, moon, race car) that swell as your cursor passes; picking a scene closes the dock again. Customize opens a card dashboard — a centered control-center modal where every setting is a big, friendly card, with a search box to filter settings by plain words (try “clock” or “menu”).
-- **Hide the menu** — the theme and Customize buttons fade away when idle (move the mouse to bring them back), or hide them permanently for a completely clean page (press `H`).
-- **Creatures fill the whole screen** — sprites drift everywhere, passing behind the clock, greeting, and search bar and dimming smoothly as they cross, so the center stays alive and the text stays crisp.
-- **Easy to customize** — plain-English settings with a short explanation under each one, plus a first-run hint so you never get lost.
-- **No tracking** — everything runs locally; settings and shortcuts stay in Chrome storage.
+**Scenes & creatures**
+- Eight animated pixel scenes, each with its own movement, personality, and ambient ASCII layer (bubbles, stars, sprinkles, speed lines…)
+- Creatures fill the whole screen — full-size sprites, smaller mid-ground ones for depth, and a few big blurry ones floating in front
+- They pass *behind* the clock and search bar, dimming smoothly as they cross, so the center stays alive and the text stays crisp
+- Interactive: click empty space to feed the koi or startle the others; some creatures shy away from your cursor
+
+**Clock & greeting**
+- iPhone lock-screen style: full date over a big, clean clock
+- Personal greeting with your name ("Good evening, Wahid")
+- Optional 24-hour time, or switch back to a compact clock
+
+**Search & shortcuts**
+- Frosted-glass search bar — search the web or type a URL
+- Custom shortcut chips under the search bar: add and remove your own sites, up to 12, wrapping neatly onto extra rows when full
+- Seeded from your most visited sites on first run, then fully yours
+
+**Menus that stay out of the way**
+- Scene dock hidden until you click the palette button (bottom right) — a macOS-style dock with big pixel-logo tiles that swell as your cursor passes
+- Customize opens a card dashboard: every setting is a big, plain-language card, with a search box to filter settings by simple words
+- Auto-hide menus when idle, or hide them permanently for a completely clean page
+
+**Yours to tune**
+- Plain-English settings with a one-line explanation under each — no manual needed
+- Sliders for creature count (up to 300%), speed, and size, plus fine-tuning for pixel size, wiggle, depth, letter trails, and more
+- Surprise scene on every new tab, if you like variety
+
+## Scenes
+
+| Scene | What drifts by | Key |
+| --- | --- | --- |
+| 🐠 Koi | Pixel koi with rising bubbles and ripples | `1` |
+| 🪼 Jellyfish | Glowing jellyfish among drifting plankton | `2` |
+| 🚀 Rocket | Rockets with flickering exhaust, stars, and shooting stars | `3` |
+| 🪐 Planet | Ringed planets in slow orbit dust | `4` |
+| 👻 Ghost | Floating ghosts with wispy trails | `5` |
+| 🍩 Donut | Frosted donuts with falling sprinkles | `6` |
+| 🌙 Moon | Crescent moons under twinkling stars | `7` |
+| 🏎️ Hot Wheels | Toy race cars zooming past with exhaust flames and speed lines | `8` |
 
 ## Installation
 
-1. Download or clone this repository.
+Pixel Drift is not on the Chrome Web Store yet — install it in developer mode:
+
+1. On this repo, click **Code → Download ZIP** (or clone it), then extract the ZIP.
 2. Open `chrome://extensions` in Chrome.
-3. Enable **Developer mode** (top right).
-4. Click **Load unpacked** and select the folder containing `manifest.json`.
-5. Open a new tab.
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and select the extracted folder (the one containing `manifest.json`).
+5. Open a new tab. 🎉
 
-> Note: custom shortcuts and settings are stored per installation. If you remove and reinstall the extension, shortcuts re-seed from your top sites.
+> **Note:** settings and custom shortcuts are stored per installation. If you remove and reinstall the extension, shortcuts re-seed from your most visited sites.
 
-## Keyboard shortcuts
+## How to use
+
+- **Pick a scene** — click the round palette button at the bottom right; the dock slides up. Pick a tile and the dock closes itself. `Esc`, clicking empty space, or the palette button again also closes it.
+- **Customize** — click **Customize** (top right) or press `T`. Search settings by plain words (try "clock" or "menu"), flip switches, drag sliders — everything applies instantly.
+- **Hide everything** — menus fade away on their own when idle. Press `H` to keep them hidden permanently; `H` again brings them back.
+
+### Keyboard shortcuts
 
 | Key | Action |
 | --- | --- |
-| `1`–`8` | Switch scene (Koi, Jellyfish, Rocket, Planet, Ghost, Donut, Moon, Hot Wheels) |
+| `1`–`8` | Switch scene |
+| `T` | Open / close Customize |
 | `H` | Toggle permanent menu hide |
-| `T` | Open/close the Customize panel |
-| `Esc` | Close the scene dock / Customize panel |
+| `Esc` | Close the dock or Customize |
 
-## Customize
+## Customize highlights
 
-Click the **round palette button at the bottom right** to open the scene dock and pick a scene (or press `1`–`8` anytime). The dock closes after you pick, when you click the palette button again, click empty page area, or press `Esc`. Click **Customize** (top right) or press `T` to open the card dashboard. Every setting is a card with a plain-English description; use the search box at the top to filter cards, and pick a scene from the visual tile grid (the playing scene is marked ▶ PLAYING). Close with `Esc`, the × button, or by clicking outside the dashboard.
-
-Cards are grouped by section:
-
-- **You** — your name for the greeting, big iPhone-style clock, 24-hour time.
-- **Shortcuts** — show/hide the shortcut buttons, add your own sites, or switch back to your most visited sites.
-- **Menu** — the theme button hides itself when idle (mouse move brings it back), or keep the menu hidden all the time (press `H` to bring it back).
-- **Scenes** — surprise scene each tab, how many creatures, their speed and size.
-- **Fine-tuning** — click reach, startle strength, swim direction, wiggle, depth effect, pixel size, letter trails, blurry foreground creatures.
+- **You** — your name for the greeting, big iPhone-style clock, 24-hour time
+- **Shortcuts** — show/hide shortcut buttons, add your own sites, or switch back to your most visited sites
+- **Menu** — menus hide themselves when idle, or keep them hidden all the time
+- **Scenes** — visual scene picker, surprise scene each tab, creature count / speed / size
+- **Fine-tuning** — click reach, startle strength, swim direction, wiggle, depth effect, pixel size, letter trails, blurry foreground creatures
 
 ## Permissions
 
 | Permission | Why |
 | --- | --- |
-| `storage` | Save settings and custom shortcuts |
+| `storage` | Save your settings and custom shortcuts |
 | `search` | Run searches from the search bar |
-| `topSites` | Seed shortcuts on first run / reset |
+| `topSites` | Seed shortcuts on first run / when you reset them |
 | `favicon` | Show site icons on shortcut chips |
 
 ## Privacy
 
-No analytics, no tracking, no network requests of its own. Your settings and shortcuts never leave your browser.
+No analytics, no tracking, no accounts. Pixel Drift makes no network requests of its own — the only network activity is your own searches and Chrome loading favicons for your shortcuts. Settings and shortcuts stay in Chrome storage on your device (settings may sync through your Chrome profile, like any extension).
 
 ## Project structure
 
 ```
 manifest.json   Extension manifest (Manifest V3)
 newtab.html     New tab page markup
-newtab.css      Styles (glass surfaces, clock, Customize panel)
-newtab.js       Creature simulation, UI, settings, shortcuts
-icons/          Extension icons
+newtab.css      Styles — glass surfaces, clock, dock, dashboard
+newtab.js       Creature simulation, scenes, UI, settings, shortcuts
+icons/          Extension icons (16–128px)
 fonts/          Geist + Geist Mono (SIL OFL 1.1, see fonts/OFL.txt)
 docs/           README preview image
 ```
 
-## License & credits
+## Development
+
+No build step, no dependencies — plain HTML, CSS, and vanilla JavaScript.
+
+1. Edit the files.
+2. Open `chrome://extensions` and click the reload icon on Pixel Drift.
+3. Open a new tab to see your changes.
+
+## Credits & license
 
 MIT — see [LICENSE](LICENSE).
 
-Based on **ASCII Animals New Tab** by [Pawan-webdeveloper](https://github.com/Pawan-webdeveloper/Ascii-Animals-extension), MIT License. This fork adds custom shortcuts, new scenes (Rocket, Planet, Ghost, Donut, Moon, Hot Wheels), the iPhone-style clock, menu auto-hide/permanent-hide, and creatures that drift across the full screen, dimming behind the center text.
+Pixel Drift is based on **ASCII Animals New Tab** by [Pawan-webdeveloper](https://github.com/Pawan-webdeveloper/Ascii-Animals-extension) (MIT License). This fork adds custom shortcuts, five new scenes (Rocket, Planet, Ghost, Donut, Moon) plus Hot Wheels, the iPhone-style clock with personal greeting, the palette-button scene dock, the Customize card dashboard with settings search, menu auto-hide/permanent-hide, ambient ASCII layers, and creatures that fill the full screen while dimming behind the center text.
 
-Fonts (Geist, Geist Mono) are licensed under the SIL Open Font License 1.1.
+Fonts (Geist, Geist Mono) are licensed under the [SIL Open Font License 1.1](fonts/OFL.txt).
+
+---
+
+<div align="center">
+
+**Pixel Drift** — open a tab, watch the koi swim. 🐠
+
+</div>
