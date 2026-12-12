@@ -9,7 +9,7 @@
 A Chrome new tab page where pixel creatures drift behind a frosted-glass search bar — koi, rockets, ghosts, donuts, and toy race cars, with an iPhone-style clock and shortcuts that are fully yours.
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
-[![Version](https://img.shields.io/badge/version-1.6.7-8b5cf6)](manifest.json)
+[![Version](https://img.shields.io/badge/version-1.7.0-8b5cf6)](manifest.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](LICENSE)
 [![Vanilla JS](https://img.shields.io/badge/Vanilla-JavaScript-F7DF1E?logo=javascript&logoColor=black)](newtab.js)
 [![No tracking](https://img.shields.io/badge/tracking-none-0ea5e9)](#privacy)
@@ -42,6 +42,11 @@ A Chrome new tab page where pixel creatures drift behind a frosted-glass search 
 - Scene dock hidden until you click the palette button (bottom right) — a macOS-style dock with big pixel-logo tiles that swell as your cursor passes
 - Customize opens a card dashboard: every setting is a big, plain-language card, with a search box to filter settings by simple words
 - Auto-hide menus when idle, or hide them permanently for a completely clean page
+
+**Light by design**
+- The whole extension is about 110 KB — vanilla JS, no build step, no dependencies, subset fonts
+- Animation pauses completely when the tab is hidden and resumes smoothly when you return
+- Creatures render at a capped 30 fps, and `prefers-reduced-motion` gets a calm static scene
 
 **Yours to tune**
 - Plain-English settings with a one-line explanation under each — no manual needed

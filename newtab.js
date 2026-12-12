@@ -621,6 +621,7 @@ const BG_PACKED = (255 << 24) | (BG[2] << 16) | (BG[1] << 8) | BG[0];
 const GRID_LINE = "rgba(5, 6, 9, 0.94)";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let drawingStatic = false; // true while composing the reduced-motion still frame
 
 const R = {
   dpr: 1,
@@ -649,13 +650,22 @@ R.loCtx = R.lo.getContext("2d");
 R.bloCtx = R.blo.getContext("2d");
 
 function resize() {
-  R.dpr = window.devicePixelRatio || 1;
+  // Cap the backing-store density: past 1.5x the pixel art gains nothing
+  // visible, but every full-canvas pass gets quadratically more expensive.
+  R.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   R.W = Math.round(window.innerWidth * R.dpr);
   R.H = Math.round(window.innerHeight * R.dpr);
   R.cell = Math.max(4, Math.round(settings.cell * R.dpr));
   R.line = Math.max(1, Math.round(R.dpr));
   R.cols = Math.ceil(R.W / R.cell) + 1;
   R.rows = Math.ceil(R.H / R.cell) + 1;
+
+  // Resize events fire in bursts while dragging; reallocating every
+  // buffer for an unchanged size is pure waste.
+  if (R.W === resize._w && R.H === resize._h && R.cell === resize._cell && R.img) return;
+  resize._w = R.W;
+  resize._h = R.H;
+  resize._cell = R.cell;
 
   for (const c of [world, bokehCanvas]) {
     c.width = R.W;
@@ -822,6 +832,8 @@ function syncPopulation(initial = false) {
   for (let i = liveB.length; i < bWant; i++) bokehs.push(makeEntity(A, { bokeh: true, z: 1, fade: initial ? 1 : 0 }));
   liveB.slice(bWant).forEach((b) => (b.leaving = true));
   syncAmbient();
+  // reduced-motion draws a still scene: refresh it when the cast changes
+  if (reducedMotion.matches && !drawingStatic && R.img) drawStatic();
 }
 
 function showAnimal(id) {
@@ -1009,7 +1021,7 @@ function drawAmbient() {
       }
       ctx.font = f;
     }
-    ctx.fillStyle = `rgba(${p.color[0]},${p.color[1]},${p.color[2]},${a.toFixed(3)})`;
+    ctx.fillStyle = rgba(p.color[0], p.color[1], p.color[2], a);
     ctx.fillText(p.ch, p.x, p.y);
   }
   // shooting-star streaks: a short tail of glyphs behind the head
@@ -1025,7 +1037,7 @@ function drawAmbient() {
       const y = st.y - (st.vy / sp) * back;
       const a = fade * (0.85 - q * 0.09);
       if (a <= 0.01) continue;
-      ctx.fillStyle = `rgba(255,244,214,${a.toFixed(3)})`;
+      ctx.fillStyle = rgba(255, 244, 214, a);
       ctx.fillText(q === 0 ? "*" : q < 4 ? "+" : "·", x, y);
     }
   }
@@ -1057,6 +1069,7 @@ function tap(x, y) {
     }
     while (foods.length > 80) foods.shift();
     addRipple(x, y, { dur: 1.3, maxR: 7, chars: "~", color: [150, 185, 220] });
+    if (reducedMotion.matches) drawStatic();
     return;
   }
 
@@ -1075,6 +1088,7 @@ function tap(x, y) {
     if (A.onScare) A.onScare(e);
   }
   addRipple(x, y, { dur: 0.75, maxR: Math.max(4, (reach / R.cell) * 0.45), chars: A.rippleChars || "·", color: pale });
+  if (reducedMotion.matches) drawStatic();
 }
 
 /* ---------- simulation ---------- */
@@ -1388,6 +1402,22 @@ function emitTrails(e, dt) {
 let trailChars = ".";
 const trailActive = new Set();
 
+/* Glyph colors repeat a lot frame to frame; cache the rgba() strings
+   (alpha quantized to 1/100, visually identical) instead of allocating
+   a fresh string for every glyph and trail cell. */
+const rgbaCache = new Map();
+function rgba(r, g, b, a) {
+  const aq = Math.round(a * 100);
+  const key = ((r << 24) | (g << 16) | (b << 8) | aq) >>> 0;
+  let s = rgbaCache.get(key);
+  if (s === undefined) {
+    if (rgbaCache.size > 4096) rgbaCache.clear();
+    s = `rgba(${r},${g},${b},${(aq / 100).toFixed(2)})`;
+    rgbaCache.set(key, s);
+  }
+  return s;
+}
+
 function render(dt) {
   const buf = R.buf;
   buf.fill(BG_PACKED);
@@ -1430,7 +1460,7 @@ function render(dt) {
     if (occ[idx] >= 0) continue;
     const i = idx % R.cols;
     const j = (idx / R.cols) | 0;
-    ctx.fillStyle = `rgba(${R.tCol[idx * 3]},${R.tCol[idx * 3 + 1]},${R.tCol[idx * 3 + 2]},${(nl * 0.55 * centerDim(i * R.cell, j * R.cell)).toFixed(3)})`;
+    ctx.fillStyle = rgba(R.tCol[idx * 3], R.tCol[idx * 3 + 1], R.tCol[idx * 3 + 2], nl * 0.55 * centerDim(i * R.cell, j * R.cell));
     ctx.fillText(trailChars[R.tChar[idx] % trailChars.length], i * R.cell + half, j * R.cell + half);
   }
 
@@ -1439,20 +1469,25 @@ function render(dt) {
     const j = glyphs[g + 1];
     const order = glyphs[g + 2];
     if (occ[j * R.cols + i] > order) continue;
-    ctx.fillStyle = `rgba(${glyphs[g + 3] | 0},${glyphs[g + 4] | 0},${glyphs[g + 5] | 0},${glyphs[g + 6].toFixed(3)})`;
+    ctx.fillStyle = rgba(glyphs[g + 3] | 0, glyphs[g + 4] | 0, glyphs[g + 5] | 0, glyphs[g + 6]);
     ctx.fillText(glyphs[g + 7], i * R.cell + half, j * R.cell + half);
   }
 
   drawRipples(half);
 
-  // out-of-focus foreground animals
-  bctx.clearRect(0, 0, R.W, R.H);
+  // out-of-focus foreground animals (skip the full-canvas clear entirely
+  // when there is nothing on that layer and nothing was drawn last frame)
   if (bokehs.length) {
+    bctx.clearRect(0, 0, R.W, R.H);
     R.bbuf.fill(0);
     for (const b of bokehs) rasterize(b, 0, R.bbuf, true);
     R.bloCtx.putImageData(R.bimg, 0, 0);
     bctx.imageSmoothingEnabled = false;
     bctx.drawImage(R.blo, 0, 0, R.cols * R.cell, R.rows * R.cell);
+    render._bokehDrawn = true;
+  } else if (render._bokehDrawn) {
+    bctx.clearRect(0, 0, R.W, R.H);
+    render._bokehDrawn = false;
   }
 }
 
@@ -1487,7 +1522,7 @@ function drawRipples(half) {
     const cj = rp.y / R.cell;
     const n = Math.max(8, Math.ceil(TAU * radius * 1.15));
     const seen = new Set();
-    ctx.fillStyle = `rgba(${rp.color[0] | 0},${rp.color[1] | 0},${rp.color[2] | 0},${alpha.toFixed(3)})`;
+    ctx.fillStyle = rgba(rp.color[0] | 0, rp.color[1] | 0, rp.color[2] | 0, alpha);
     for (let q = 0; q < n; q++) {
       const a = (q / n) * TAU;
       const i = Math.floor(ci + Math.cos(a) * radius);
@@ -1500,14 +1535,76 @@ function drawRipples(half) {
   }
 }
 
+/* Animation loop, kept deliberately cheap:
+   - capped at 30fps (pixel creatures gain nothing from 60/120Hz, and
+     this halves/quarters the canvas work on high-refresh displays)
+   - fully stopped while the tab is hidden, resumed cleanly on return
+     (dt is clamped, so creatures never jump after a pause)
+   - with prefers-reduced-motion the scene is drawn once, statically,
+     and only redrawn when something actually changes it */
 let last = 0;
+let rafId = 0;
+let loopRunning = false;
+const FRAME_MS = 1000 / 30;
+
 function frame(now) {
-  const dt = last ? clamp((now - last) / 1000, 0, 0.05) : 0.016;
+  rafId = 0;
+  if (document.hidden || reducedMotion.matches) {
+    loopRunning = false;
+    last = 0;
+    return;
+  }
+  rafId = requestAnimationFrame(frame);
+  if (last && now - last < FRAME_MS - 1) return; // wait for the next slot
+  const dt = last ? clamp((now - last) / 1000, 0, 0.05) : 1 / 30;
   last = now;
   step(dt);
   render(dt);
-  requestAnimationFrame(frame);
 }
+
+function startLoop() {
+  if (loopRunning || document.hidden) return;
+  if (reducedMotion.matches) {
+    drawStatic();
+    return;
+  }
+  loopRunning = true;
+  last = 0;
+  rafId = requestAnimationFrame(frame);
+}
+
+function stopLoop() {
+  loopRunning = false;
+  last = 0;
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = 0;
+}
+
+/* One composed still frame for reduced-motion: settle the population
+   with a few fixed steps (fades complete, trails appear), then stop. */
+function drawStatic() {
+  if (drawingStatic || document.hidden) return;
+  drawingStatic = true;
+  // A still frame has no transitions: drop the outgoing scene and show
+  // the incoming one at full strength instead of freezing mid-fade.
+  entities = entities.filter((e) => !e.leaving);
+  bokehs = bokehs.filter((b) => !b.leaving);
+  for (const e of entities) e.fade = 1;
+  for (let i = 0; i < 3; i++) step(1 / 30);
+  render(1 / 30);
+  drawingStatic = false;
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopLoop();
+  else startLoop();
+});
+
+reducedMotion.addEventListener?.("change", () => {
+  stopLoop();
+  syncPopulation();
+  startLoop();
+});
 
 /* =========================================================================
    UI: greeting, clock, search, shortcuts
@@ -2939,9 +3036,14 @@ async function boot() {
   maybeShowWelcome();
   showHint();
 
+  let resizeTimer = 0;
   window.addEventListener("resize", () => {
-    resize();
-    syncPopulation();
+    // coalesce drag-resize bursts; the canvas CSS stretches meanwhile
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resize();
+      syncPopulation();
+    }, 120);
   });
 
   // taps on empty space feed or startle the animals
@@ -3028,7 +3130,7 @@ async function boot() {
     });
   }
 
-  requestAnimationFrame(frame);
+  startLoop();
 }
 
 boot();

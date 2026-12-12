@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pixel Drift \u2014 New Tab",
-  "version": "1.6.7",
+  "version": "1.7.0",
   "description": "A calm new tab page where pixel creatures drift behind a glass search bar \u2014 koi, jellyfish, rockets, planets, ghosts, donuts, moons and Hot Wheels cars.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
