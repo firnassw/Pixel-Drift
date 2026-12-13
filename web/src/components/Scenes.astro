@@ -18,199 +18,119 @@ const scenes = [
     creatures drifting, time up front, nothing shouting.</p>
 </section>
 
-<section id="scenes" class="showcase" aria-label="Eight scenes showcase">
-  <div class="stage">
-    {scenes.map(([file, name], i) => (
-      <img src={sceneImages[file]} alt={`Pixel Drift ${name} scene, real screenshot`}
-           width="1600" height="1000" class={`shot${i === 0 ? ' on' : ''}`} data-shot={i}
-           loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-    ))}
-    <div class="shade" aria-hidden="true"></div>
-
-    <div class="stage-top">
-      <p class="mono">[ 02 — Eight scenes ]</p>
-      <p class="mono dim hide-m">[ Real screenshots — scroll ]</p>
-      <p class="mono"><span id="scCount">01</span> / 08</p>
+<section id="scenes" aria-label="Eight scenes">
+  <div class="head reveal">
+    <div>
+      <p class="mono kicker">[ 02 — Eight scenes ]</p>
+      <h2 class="section-title">Pick a world.<br /><span class="dim">Press 1–8 to switch.</span></h2>
     </div>
-
-    <p class="big-num" id="scNum" aria-hidden="true">01</p>
-
-    <div class="stage-bottom">
-      <div class="titles">
-        {scenes.map(([, name, accent, desc], i) => (
-          <div class={`title${i === 0 ? ' on' : ''}`} data-title={i} style={`--a:${accent}`}>
-            <p class="mono label">[ Scene 0{i + 1} — press {i + 1} ]</p>
-            <h2>{name}<span class="dot">.</span></h2>
-            <p class="desc">{desc}</p>
-          </div>
-        ))}
-      </div>
-      <p class="mono scroll-hint" id="scHint">Scroll ↓</p>
-    </div>
-
-    <nav class="rail" aria-label="Jump to scene">
-      {scenes.map(([, name, accent], i) => (
-        <button type="button" class={i === 0 ? 'on' : ''} data-jump={i}
-                style={`--a:${accent}`} aria-label={`Scene ${i + 1}: ${name}`}>
-          <span class="mono">0{i + 1}</span><i></i>
-        </button>
-      ))}
-    </nav>
-    <div class="progress" aria-hidden="true"><i id="scProg"></i></div>
+    <p class="mono dim head-note">[ Real screenshots ]<br />[ Click any scene to enlarge ]</p>
   </div>
+
+  <div class="grid">
+    {scenes.map(([file, name, accent, desc], i) => (
+      <figure class="card reveal" style={`--a:${accent}`}>
+        <button type="button" class="shot-btn" data-lightbox={i} data-src={sceneImages[file]}
+                aria-label={`Enlarge ${name} scene screenshot`}>
+          <img src={sceneImages[file]} alt={`Pixel Drift ${name} scene, real screenshot`}
+               width="1600" height="1000" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+        </button>
+        <figcaption>
+          <div class="cap-top">
+            <h3>{name}<span class="dot">.</span></h3>
+            <span class="key mono" aria-label={`Press key ${i + 1}`}>{i + 1}</span>
+          </div>
+          <p class="desc">{desc}</p>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <dialog id="lightbox" aria-label="Scene screenshot enlarged">
+    <button type="button" class="lb-close mono" id="lbClose" aria-label="Close">[ Close ✕ ]</button>
+    <img id="lbImg" src="" alt="" />
+    <p class="mono lb-cap" id="lbCap"></p>
+  </dialog>
 </section>
 
 <style>
-  .showcase { padding: 0; border-top: 1px solid #232527; height: calc(100svh + 7 * 85svh); }
-  .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #060708; }
-  .shot {
-    position: absolute; inset: -4% 0; width: 100%; height: 108%; object-fit: cover; object-position: center;
-    opacity: 0; transform: scale(1.06); will-change: opacity, transform;
-    transition: opacity .8s ease;
+  .head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 28px; flex-wrap: wrap; margin-bottom: clamp(36px, 6vh, 64px);
   }
-  .shot.on { opacity: 1; }
-  .shade {
-    position: absolute; inset: 0; pointer-events: none;
-    background:
-      linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.25) 34%, transparent 55%),
-      linear-gradient(to bottom, rgba(0,0,0,.55), transparent 22%),
-      radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgba(0,0,0,.45) 100%);
+  .section-title {
+    margin-top: 18px; font-size: clamp(40px, 5.6vw, 76px);
+    line-height: 1.02; letter-spacing: -.02em; font-weight: 800;
   }
-  .stage-top {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 4;
-    display: flex; justify-content: space-between; gap: 16px;
-    padding: clamp(20px, 4vh, 36px) clamp(20px, 4vw, 56px);
-  }
-  .big-num {
-    position: absolute; top: 4vh; right: clamp(14px, 3vw, 48px); z-index: 2; margin: 0;
-    font-weight: 900; line-height: .8; letter-spacing: -.03em;
-    font-size: clamp(120px, 24vw, 360px); color: transparent;
-    -webkit-text-stroke: 1.5px rgba(242,240,234,.28); pointer-events: none; user-select: none;
-  }
-  .stage-bottom {
-    position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
-    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
-    padding: 0 clamp(20px, 4vw, 56px) clamp(28px, 6vh, 56px);
-  }
-  .titles { position: relative; flex: 1; min-height: clamp(190px, 34vh, 320px); }
-  .title {
-    position: absolute; left: 0; bottom: 0; max-width: 100%;
-    opacity: 0; transform: translateY(46px); pointer-events: none;
-    transition: opacity .55s ease, transform .8s cubic-bezier(.16,1,.3,1);
-  }
-  .title.on { opacity: 1; transform: none; pointer-events: auto; }
-  .title .label { color: var(--a); margin-bottom: 1.6vh; }
-  .title h2 {
-    font-size: clamp(72px, 13vw, 208px); line-height: .84; white-space: nowrap;
-    text-shadow: 0 6px 44px rgba(0,0,0,.55);
-  }
-  .title .dot { color: var(--a); }
-  .title .desc {
-    margin-top: 2.2vh; max-width: 42ch; font-size: clamp(15px, 1.5vw, 20px);
-    line-height: 1.55; color: #e3e4e0; text-shadow: 0 2px 18px rgba(0,0,0,.8);
-  }
-  .scroll-hint { color: #c9cbc9; white-space: nowrap; transition: opacity .4s; }
-  .scroll-hint.off { opacity: 0; }
+  .head-note { text-align: right; line-height: 2; }
 
-  .rail {
-    position: absolute; right: clamp(14px, 2.4vw, 36px); top: 50%; transform: translateY(-50%);
-    z-index: 5; display: flex; flex-direction: column; gap: 4px;
+  .grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: clamp(28px, 4vw, 56px) clamp(24px, 3.4vw, 48px);
   }
-  .rail button {
+  .card { margin: 0; }
+  .shot-btn {
+    appearance: none; display: block; width: 100%; padding: 0; cursor: zoom-in;
+    border: 1px solid #26292b; border-radius: 16px; overflow: hidden;
+    background: #0c0e0f; transition: border-color .3s, transform .45s cubic-bezier(.16,1,.3,1);
+  }
+  .shot-btn:hover, .shot-btn:focus-visible { border-color: var(--a); transform: translateY(-4px); }
+  .shot-btn img {
+    display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
+  }
+  figcaption { padding-top: 18px; }
+  .cap-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .cap-top h3 { font-size: clamp(26px, 2.6vw, 38px); line-height: 1; letter-spacing: -.015em; }
+  .cap-top .dot { color: var(--a); }
+  .key {
+    flex: none; display: grid; place-items: center;
+    width: 36px; height: 36px; border-radius: 9px;
+    border: 1px solid #33373a; border-bottom-width: 3px;
+    background: #141617; color: var(--a); font-size: 13px;
+  }
+  .desc { margin-top: 9px; max-width: 46ch; font-size: 15.5px; line-height: 1.6; color: #9a9d9f; }
+
+  dialog#lightbox {
+    border: 1px solid #2b2e30; border-radius: 18px; padding: 18px;
+    background: #0c0e0f; color: #f2f0ea; max-width: min(1180px, 94vw);
+  }
+  dialog#lightbox::backdrop { background: rgba(3,4,5,.86); backdrop-filter: blur(6px); }
+  dialog#lightbox img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .lb-close {
     appearance: none; background: transparent; border: 0; cursor: pointer;
-    display: flex; align-items: center; gap: 10px; padding: 7px 2px; color: rgba(242,240,234,.45);
-    font-family: var(--font-mono); transition: color .25s;
+    color: #c9cbc9; display: block; margin: 0 0 12px auto; padding: 4px 2px;
   }
-  .rail button i { display: block; width: 22px; height: 2px; background: rgba(242,240,234,.3); transition: all .35s cubic-bezier(.16,1,.3,1); }
-  .rail button:hover { color: #f2f0ea; }
-  .rail button.on { color: var(--a); }
-  .rail button.on i { width: 46px; background: var(--a); }
-  .progress { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; z-index: 6; background: rgba(242,240,234,.12); }
-  .progress i { display: block; height: 100%; width: 0; background: var(--accent, #ff7a3c); transition: background .4s; }
+  .lb-close:hover { color: #fff; }
+  .lb-cap { margin-top: 14px; color: #9a9d9f; }
 
   @media (max-width: 820px) {
-    .hide-m { display: none; }
-    .big-num { font-size: 42vw; top: 7vh; }
-    .titles { min-height: 240px; }
-    .title h2 { font-size: clamp(50px, 13.2vw, 84px); white-space: normal; letter-spacing: -.03em; }
-    .title .desc { padding-right: 34px; }
-    .rail { right: 10px; }
-    .rail button span { display: none; }
-    .rail button i { width: 14px; }
-    .rail button.on i { width: 30px; }
-    .scroll-hint { display: none; }
+    .grid { grid-template-columns: 1fr; gap: 40px; }
+    .head-note { text-align: left; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .shot, .title { transition: none; }
+    .shot-btn { transition: none; }
+    .shot-btn:hover { transform: none; }
   }
 </style>
 
 <script>
-  const sec = document.getElementById('scenes');
-  if (sec) {
-    const shots = [...sec.querySelectorAll<HTMLImageElement>('[data-shot]')];
-    const titles = [...sec.querySelectorAll<HTMLElement>('[data-title]')];
-    const jumps = [...sec.querySelectorAll<HTMLButtonElement>('[data-jump]')];
-    const count = document.getElementById('scCount');
-    const num = document.getElementById('scNum');
-    const prog = document.getElementById('scProg');
-    const hint = document.getElementById('scHint');
-    const accents = ['#ff7a3c', '#ff9ec4', '#ff5a5a', '#38bdf8', '#f2f0ea', '#ff5a8a', '#ffd166', '#ffb03c'];
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let current = -1;
-    let ticking = false;
-
-    function setScene(i: number) {
-      if (i === current) return;
-      current = i;
-      shots.forEach((s, j) => s.classList.toggle('on', j === i));
-      titles.forEach((t, j) => t.classList.toggle('on', j === i));
-      jumps.forEach((b, j) => b.classList.toggle('on', j === i));
-      if (count) count.textContent = `0${i + 1}`;
-      if (num) num.textContent = `0${i + 1}`;
-      sec.style.setProperty('--accent', accents[i]);
-      hint?.classList.toggle('off', i > 0);
-    }
-
-    function update() {
-      ticking = false;
-      const rect = sec.getBoundingClientRect();
-      const total = sec.offsetHeight - innerHeight;
-      const p = Math.min(1, Math.max(0, -rect.top / total));
-      const f = p * 7;
-      const i = Math.round(f);
-      setScene(i);
-      if (prog) prog.style.width = `${(p * 100).toFixed(2)}%`;
-      if (!reduced) {
-        // slow cinematic push-in + drift on the active shot
-        const local = Math.min(1, Math.max(0, f - i + 0.5));
-        const shot = shots[i];
-        if (shot) shot.style.transform = `scale(${1.09 - local * 0.07}) translateY(${(local - 0.5) * -1.6}%)`;
-      }
-    }
-    function onScroll() {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onScroll);
-    update();
-
-    function jumpTo(i: number) {
-      const total = sec.offsetHeight - innerHeight;
-      const top = sec.offsetTop + (i / 7) * total;
-      scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
-    }
-    jumps.forEach((b, i) => b.addEventListener('click', () => jumpTo(i)));
-
-    let visible = false;
-    new IntersectionObserver(
-      (es) => es.forEach((e) => { visible = e.isIntersecting; }),
-      { threshold: 0.05 },
-    ).observe(sec);
-    addEventListener('keydown', (e: KeyboardEvent) => {
-      if (!visible) return;
-      const n = parseInt(e.key, 10);
-      if (n >= 1 && n <= 8) jumpTo(n - 1);
+  const names = ['Koi', 'Jellyfish', 'Rocket', 'Planet', 'Ghost', 'Donut', 'Moon', 'Hot Wheels'];
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const img = document.getElementById('lbImg') as HTMLImageElement | null;
+  const cap = document.getElementById('lbCap');
+  if (dlg && img && cap) {
+    document.querySelectorAll<HTMLButtonElement>('[data-lightbox]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.lightbox);
+        img.src = btn.dataset.src ?? '';
+        img.alt = `Pixel Drift ${names[i]} scene, real screenshot`;
+        cap.textContent = `[ Scene 0${i + 1} — ${names[i]} — press ${i + 1} in the extension ]`;
+        dlg.showModal();
+      });
+    });
+    document.getElementById('lbClose')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
     });
   }
 </script>
