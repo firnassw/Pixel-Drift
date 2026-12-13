@@ -1,0 +1,33 @@
+---
+import { sceneImages } from '../data/scenes';
+const scenes = [
+  ['koi', 'Koi'], ['jelly', 'Jellyfish'], ['rocket', 'Rocket'], ['planet', 'Planet'],
+  ['ghost', 'Ghost'], ['donut', 'Donut'], ['moon', 'Moon'], ['car', 'Hot Wheels'],
+] as const;
+---
+<section>
+  <p class="mono kicker reveal">[ 01 — The idea ]</p>
+  <p class="manifesto reveal">The new tab is the page you see most.
+    <span class="dim">Pixel Drift makes it the calmest one —</span>
+    creatures drifting, time up front, nothing shouting.</p>
+</section>
+
+<section id="scenes">
+  <div class="gal-head reveal">
+    <h2>Eight<br />scenes</h2>
+    <p class="mono dim">[ Real screenshots — keys 1–8 ]</p>
+  </div>
+  <div class="grid">
+    {scenes.map(([file, name], i) => (
+      <figure class={`f${i + 1} reveal`}>
+        <div class="frame">
+          <img src={sceneImages[file]} alt={`${name} scene`} width="720" height="450"
+               loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+        </div>
+        <figcaption class="cap mono">
+          <span><b>0{i + 1}</b>&nbsp; {name}</span><span>Key {i + 1}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>

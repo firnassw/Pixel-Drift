@@ -1,0 +1,32 @@
+---
+const repo = 'https://github.com/firnassw/Pixel-Drift';
+const release = `${repo}/releases/tag/v1.7.0`;
+---
+<header class="hero">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="bar">
+    <a class="logo" href="#">PIXEL<i>·</i>DRIFT</a>
+    <nav class="mono">
+      <a href="#scenes">[ Scenes ]</a>
+      <a href="#features">[ Features ]</a>
+      <a href={repo}>[ GitHub ]</a>
+      <a href={release}>[ Download ]</a>
+    </nav>
+  </div>
+  <div class="hero-mid">
+    <p class="mono scene-label" id="sceneLabel">[ Scene 01 — Koi ]</p>
+    <h1>Your new<br />tab, <span class="outline">alive</span><span class="dot">.</span></h1>
+    <p class="hero-sub">Pixel creatures drift across every new tab. A big clock, search,
+      and your shortcuts — <b>free, open source, 107 KB.</b> Move your mouse. Press 1–8.</p>
+  </div>
+  <div class="hero-foot">
+    <div class="clock"><small id="dateLine">—</small><span id="clock">--:--</span></div>
+    <div>
+      <p class="mono dim" style="margin-bottom:10px">[ Pick a scene ]</p>
+      <div class="scenes" id="sceneBtns"></div>
+    </div>
+  </div>
+</header>
+<script>
+  import '../scripts/hero.ts';
+</script>

@@ -1,0 +1,19 @@
+---
+const stats = [
+  ['107', 'KB', 'Whole extension, zipped'],
+  ['30', 'fps', 'Capped, pauses when hidden'],
+  ['0', '', 'Trackers. No accounts, no ads'],
+  ['8', '', 'Scenes, one key each'],
+] as const;
+---
+<section>
+  <p class="mono kicker reveal">[ 03 — Light by design ]</p>
+  <div class="nums">
+    {stats.map(([value, unit, label]) => (
+      <div class="num reveal">
+        <div class="v">{value}{unit && <i>{unit}</i>}</div>
+        <p class="mono l">{label}</p>
+      </div>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,21 @@
+---
+const features = [
+  ['Big clock', 'Time first, date above, a greeting with your name. Readable from across the room.'],
+  ['Search', 'Search the web or type a URL, straight from the new tab. No extra steps.'],
+  ['Shortcuts', 'Up to twelve of your own sites, wrapped neatly under the search bar.'],
+  ['Customize', 'Scene, greeting, density up to 300%, auto-hide UI. Plain labels, no manual needed.'],
+  ['Hide it all', 'Press H and everything disappears except the creatures. Press T to bring settings back.'],
+] as const;
+---
+<section id="features">
+  <p class="mono kicker reveal">[ 02 — What it does ]</p>
+  <div class="feat">
+    {features.map(([title, body], i) => (
+      <div class="row reveal">
+        <span class="mono n">/0{i + 1}</span>
+        <h3>{title}</h3>
+        <p>{body}</p>
+      </div>
+    ))}
+  </div>
+</section>
