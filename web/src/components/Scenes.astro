@@ -1,8 +1,9 @@
 ---
 import { sceneImages } from '../data/scenes';
 const scenes = [
-  ['koi', 'Koi'], ['jelly', 'Jellyfish'], ['rocket', 'Rocket'], ['planet', 'Planet'],
-  ['ghost', 'Ghost'], ['donut', 'Donut'], ['moon', 'Moon'], ['car', 'Hot Wheels'],
+  ['koi', 'Koi', '#ff7a3c'], ['jelly', 'Jellyfish', '#ff9ec4'], ['rocket', 'Rocket', '#ff5a5a'],
+  ['planet', 'Planet', '#38bdf8'], ['ghost', 'Ghost', '#f2f0ea'], ['donut', 'Donut', '#ff5a8a'],
+  ['moon', 'Moon', '#ffd166'], ['car', 'Hot Wheels', '#ffb03c'],
 ] as const;
 ---
 <section>
@@ -12,22 +13,165 @@ const scenes = [
     creatures drifting, time up front, nothing shouting.</p>
 </section>
 
-<section id="scenes">
+<section id="scenes" class="scenes-sec">
   <div class="gal-head reveal">
     <h2>Eight<br />scenes</h2>
-    <p class="mono dim">[ Real screenshots — keys 1–8 ]</p>
+    <p class="mono dim">[ Real screenshots — hover, tap, or press 1–8 ]</p>
   </div>
-  <div class="grid">
-    {scenes.map(([file, name], i) => (
-      <figure class={`f${i + 1} reveal`}>
-        <div class="frame">
-          <img src={sceneImages[file]} alt={`${name} scene`} width="720" height="450"
-               loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
-        </div>
-        <figcaption class="cap mono">
-          <span><b>0{i + 1}</b>&nbsp; {name}</span><span>Key {i + 1}</span>
-        </figcaption>
-      </figure>
-    ))}
+
+  <div class="index-wrap reveal">
+    <div class="preview" aria-hidden="true">
+      <div class="preview-frame">
+        {scenes.map(([file, name], i) => (
+          <img src={sceneImages[file]} alt="" width="1080" height="675"
+               class={i === 0 ? 'on' : ''} data-preview={i}
+               loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+        ))}
+        <div class="preview-shade"></div>
+        <p class="mono preview-label" id="previewLabel">[ Scene 01 — Koi ]</p>
+        <p class="preview-name" id="previewName">Koi</p>
+        <p class="mono preview-count"><span id="previewCount">01</span> / 08</p>
+      </div>
+    </div>
+
+    <ol class="index-list">
+      {scenes.map(([file, name, accent], i) => (
+        <li>
+          <button type="button" class={`index-row${i === 0 ? ' on' : ''}`}
+                  data-scene={i} data-name={name} data-accent={accent}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                  aria-label={`Preview scene ${i + 1}, ${name}`}>
+            <span class="mono row-num">0{i + 1}</span>
+            <span class="row-name">{name}</span>
+            <span class="mono row-key">[{i + 1}]</span>
+            <span class="row-arrow" aria-hidden="true">→</span>
+          </button>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
+
+<style>
+  .scenes-sec { --scene-accent: #ff7a3c; }
+  .index-wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(28px, 4.5vw, 72px); align-items: start;
+  }
+
+  /* sticky preview (right) */
+  .preview { order: 2; position: sticky; top: clamp(20px, 6vh, 56px); }
+  .preview-frame {
+    position: relative; aspect-ratio: 16 / 11; overflow: hidden;
+    background: #0c0d0e; border: 1px solid #232527;
+  }
+  .preview-frame img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transform: scale(1.045); filter: saturate(.95);
+    transition: opacity .55s ease, transform .9s cubic-bezier(.16,1,.3,1);
+  }
+  .preview-frame img.on { opacity: 1; transform: scale(1); }
+  .preview-shade {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, rgba(0,0,0,.62), transparent 46%),
+                linear-gradient(to bottom, rgba(0,0,0,.42), transparent 30%);
+  }
+  .preview-label { position: absolute; top: 18px; left: 20px; color: var(--scene-accent); transition: color .3s; }
+  .preview-count { position: absolute; top: 18px; right: 20px; color: #f2f0ea; }
+  .preview-name {
+    position: absolute; left: 16px; bottom: -0.08em; margin: 0;
+    font-weight: 900; text-transform: uppercase; line-height: .85; letter-spacing: -.015em;
+    font-size: clamp(56px, 7.5vw, 118px); color: #f2f0ea; mix-blend-mode: difference;
+    pointer-events: none; white-space: nowrap;
+  }
+
+  /* index list (left) */
+  .index-list { order: 1; list-style: none; margin: 0; padding: 0; }
+  .index-list li { border-top: 1px solid #232527; }
+  .index-list li:last-child { border-bottom: 1px solid #232527; }
+  .index-row {
+    appearance: none; background: transparent; border: 0; cursor: pointer; width: 100%;
+    display: grid; grid-template-columns: 52px 1fr auto 34px; align-items: baseline; gap: 14px;
+    padding: clamp(14px, 2.2vh, 24px) 6px; text-align: left; color: #8a8d90;
+    font-family: var(--font-sans); transition: color .25s;
+  }
+  .row-num { color: #55595c; transition: color .25s; }
+  .row-name {
+    font-weight: 900; text-transform: uppercase; line-height: .95; letter-spacing: -.01em;
+    font-size: clamp(34px, 4.4vw, 66px);
+    transition: transform .45s cubic-bezier(.16,1,.3,1), color .25s;
+  }
+  .row-key { color: #55595c; transition: color .25s; }
+  .row-arrow {
+    font-size: clamp(20px, 2.4vw, 32px); line-height: 1; opacity: 0;
+    transform: translateX(-10px); transition: opacity .25s, transform .45s cubic-bezier(.16,1,.3,1);
+    color: var(--scene-accent);
+  }
+  .index-row:hover, .index-row:focus-visible { color: #f2f0ea; outline: none; }
+  .index-row:focus-visible .row-name { text-decoration: underline; text-underline-offset: 6px; }
+  .index-row.on { color: #f2f0ea; }
+  .index-row.on .row-num, .index-row.on .row-key { color: var(--scene-accent); }
+  .index-row.on .row-name { transform: translateX(clamp(10px, 1.6vw, 26px)); }
+  .index-row.on .row-arrow { opacity: 1; transform: none; }
+
+  @media (max-width: 820px) {
+    .index-wrap { grid-template-columns: 1fr; gap: 10px; }
+    .preview { order: 1; top: 0; z-index: 5; padding: 12px 0; background: #060708; }
+    .preview-frame { aspect-ratio: 16 / 10; }
+    .preview-name { font-size: clamp(44px, 14vw, 72px); }
+    .index-list { order: 2; }
+    .index-row { grid-template-columns: 40px 1fr auto 26px; padding: 13px 2px; }
+    .row-name { font-size: clamp(30px, 9.5vw, 44px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .preview-frame img, .row-name, .row-arrow { transition: none; }
+    .preview-frame img { transform: none; }
+  }
+</style>
+
+<script>
+  const sec = document.getElementById('scenes');
+  if (sec) {
+    const rows = [...sec.querySelectorAll<HTMLButtonElement>('.index-row')];
+    const imgs = [...sec.querySelectorAll<HTMLImageElement>('[data-preview]')];
+    const label = document.getElementById('previewLabel');
+    const bigName = document.getElementById('previewName');
+    const count = document.getElementById('previewCount');
+    let current = 0;
+
+    function setScene(i: number) {
+      if (i === current && rows[i]?.classList.contains('on')) return;
+      current = i;
+      const row = rows[i];
+      rows.forEach((r, j) => {
+        r.classList.toggle('on', j === i);
+        r.setAttribute('aria-pressed', String(j === i));
+      });
+      imgs.forEach((img, j) => img.classList.toggle('on', j === i));
+      const name = row.dataset.name ?? '';
+      sec.style.setProperty('--scene-accent', row.dataset.accent ?? '#ff7a3c');
+      if (label) label.textContent = `[ Scene 0${i + 1} — ${name} ]`;
+      if (bigName) bigName.textContent = name;
+      if (count) count.textContent = `0${i + 1}`;
+    }
+
+    rows.forEach((row, i) => {
+      row.addEventListener('pointerenter', () => setScene(i));
+      row.addEventListener('focus', () => setScene(i));
+      row.addEventListener('click', () => setScene(i));
+    });
+
+    // keys 1–8 drive the preview only while the section is on screen
+    // (the hero listens globally, so both stay in sync).
+    let visible = false;
+    new IntersectionObserver(
+      (es) => es.forEach((e) => { visible = e.isIntersecting; }),
+      { threshold: 0.15 },
+    ).observe(sec);
+    addEventListener('keydown', (e: KeyboardEvent) => {
+      if (!visible) return;
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 8) setScene(n - 1);
+    });
+  }
+</script>

@@ -1,11 +1,12 @@
 ---
+import { logoImage } from '../data/logo';
 const repo = 'https://github.com/firnassw/Pixel-Drift';
 const release = `${repo}/releases/tag/v1.7.0`;
 ---
 <header class="hero">
   <canvas id="sea" aria-hidden="true"></canvas>
   <div class="bar">
-    <a class="logo" href="#">PIXEL<i>·</i>DRIFT</a>
+    <a class="logo" href="#"><img src={logoImage} alt="" width="28" height="28" />PIXEL<i>·</i>DRIFT</a>
     <nav class="mono">
       <a href="#scenes">[ Scenes ]</a>
       <a href="#features">[ Features ]</a>
